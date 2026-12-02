@@ -12,7 +12,12 @@ header p{margin:2px 0 0;opacity:.8;font-size:13px}
 main{padding:16px}
 section{display:none}section.on{display:block}
 h2{font:700 18px Georgia,serif;margin:24px 0 8px}
-section>h2:first-child,#ana>h2:first-of-type{margin-top:6px}
+section>h2:first-child{margin-top:6px}
+.cl{margin:14px 0 6px;font-size:13.5px;color:#4d6a5f;font-weight:700}
+.cr{margin-top:20px;padding-top:4px;border-top:1px solid var(--line)}
+.cr h3{margin:10px 0 2px;font:700 16px Georgia,serif}
+.lab{margin:2px 0 4px;font:700 15px Georgia,serif;color:var(--g)}
+.res2{margin:6px 0}
 .muted{color:#4d6a5f;font-size:13.5px;margin:4px 0 10px}
 .b{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;font:700 15px Georgia,serif;margin-right:5px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 .b.s{width:30px;height:30px;font-size:13px;margin-right:4px}
@@ -74,7 +79,12 @@ nav button.on{border-top-color:var(--gold);color:var(--gd);font-weight:700}
 <section id="grille"><h2>Grille des numéros</h2>
 <p class="muted">Plus la case est foncée, plus le numéro est sorti. Un contour doré signale un numéro absent depuis longtemps.</p>
 <div id="cells" class="cells"></div><div id="detail" class="detail">Touchez un numéro pour voir son détail.</div></section>
-<section id="analyse"><div id="ana"></div></section>
+<section id="analyse"><h2>Calculateur</h2>
+<p class="muted">Saisissez un ou deux tirages, dans l'ordre de sortie. Pour les numéros de 1 à 9, tapez 05, 07, etc. Les résultats s'affichent aussitôt.</p>
+<p class="cl">Tirage 1</p><div id="c0" class="nums"></div>
+<p class="cl">Tirage 2</p><div id="c1" class="nums"></div>
+<div id="cres"></div><button id="cclr" class="link">Effacer les numéros</button>
+<div id="ver"></div><div id="ana"></div></section>
 <section id="combi"><h2>Combinaisons</h2>
 <p class="muted">Choisissez un style, puis demandez une proposition.</p>
 <div class="seg"><button data-m="eq" class="on">Équilibrée</button><button data-m="hot">Numéros fréquents</button><button data-m="late">Numéros en retard</button><button data-m="rnd">Au hasard</button><button data-m="m90" class="wide">Stratégie « moins 90 »</button></div>
@@ -92,7 +102,7 @@ const pl=(n,w)=>n+' '+w+(n>1?'s':'');
 const sorted=a=>a.sort((x,y)=>x-y);
 const valid=a=>a.length==5&&a.every(x=>x>=1&&x<=90)&&new Set(a).size==5;
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)}
-function go(t){all('section').forEach(s=>s.classList.toggle('on',s.id==t));all('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(t=='grille')grid();if(t=='analyse')analyse();window.scrollTo(0,0)}
+function go(t){all('section').forEach(s=>s.classList.toggle('on',s.id==t));all('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(t=='grille')grid();if(t=='analyse'){analyse();verif()}window.scrollTo(0,0)}
 all('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 const box=$('nums');
 for(let i=0;i<5;i++){const e=document.createElement('input');e.inputMode='numeric';e.maxLength=2;e.className='in';e.oninput=()=>{e.value=e.value.replace(/\D/g,'');if(e.value.length==2&&e.nextElementSibling)e.nextElementSibling.focus()};box.appendChild(e)}
@@ -135,5 +145,26 @@ $('gen').onclick=()=>{if(mode=='m90'){$('res').innerHTML=m90();return}const s=S(
 if(mode=='hot')w=NS.map(n=>s.f[n]+1);if(mode=='late')w=NS.map(n=>s.gap(n)+1);
 if(mode=='eq'){for(let k=0;k<3000;k++){p=draw(base);const o=p.filter(x=>x%2).length,m=p.filter(x=>x<=45).length,t=p.reduce((a,b)=>a+b,0);if(o>=2&&o<=3&&m>=2&&m<=3&&t>=180&&t<=275)break}}else p=draw(w);
 $('res').innerHTML=p.map(n=>ball(n,'l')).join('')};
+function trio(d){const T=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)for(let k=j+1;k<5;k++){const t=sorted([d[i],d[j],d[k]]);let rel=null;
+t.forEach((z,q)=>{if(rel)return;const[x,y]=t.filter((_,w)=>w!=q),r=x+y;if(r>90)return;for(const e of[0,1,-1]){let v=r+e;if(v==91)v=1;if(v==z){rel={x,y,z,r,e};break}}});
+if(rel)T.push({t,rel})}
+const n={};T.forEach(o=>o.t.forEach(v=>n[v]=(n[v]||0)+1));const m=Math.max(0,...Object.values(n));
+return{T,top:m?sorted(Object.keys(n).filter(v=>n[v]==m).map(Number)):[]}}
+[0,1].forEach(k=>{const bx=$('c'+k);for(let i=0;i<5;i++){const e=document.createElement('input');e.inputMode='numeric';e.maxLength=2;e.className='in';
+e.oninput=()=>{e.value=e.value.replace(/\D/g,'');if(e.value.length==2){const n=e.nextElementSibling||(k==0?$('c1').firstChild:null);if(n)n.focus()}calc()};bx.appendChild(e)}});
+function calc(){const out=[];[0,1].forEach(k=>{const a=[...$('c'+k).children].map(e=>+e.value);if(a.filter(Boolean).length<5)return;
+let h='<div class="cr"><h3>Tirage '+(k+1)+'</h3>';
+if(!valid(a))h+='<p class="muted">Saisissez 5 numéros différents, entre 1 et 90.</p>';
+else{const r=trio(a);if(!r.T.length)h+='<p class="muted">Aucune relation trouvée dans ce tirage.</p>';
+else h+='<p class="lab">'+(r.top.length==1?'Banca':r.top.length==2?'2 touches':r.top.length+' numéros')+'</p><div class="res2">'+r.top.map(n=>ball(n,'l')).join('')+'</div>'}
+out.push(h+'</div>')});
+$('cres').innerHTML=out.join('')||'<p class="muted">Les résultats s\'affichent ici.</p>'}
+$('cclr').onclick=()=>{all('#c0 input,#c1 input').forEach(e=>e.value='');calc()};
+function verif(){const V=$('ver');
+if(D.length<2){V.innerHTML='<h2>Vérification sur vos tirages</h2><p class="muted">Enregistrez au moins deux tirages pour mesurer cette stratégie.</p>';return}
+let tir=0,prop=0,hit=0;for(let i=0;i<D.length-1;i++){const r=trio(D[i].n).top;if(!r.length)continue;tir++;prop+=r.length;hit+=r.filter(x=>D[i+1].n.includes(x)).length}
+const pc=prop?(hit*100/prop).toFixed(1).replace('.',','):'0';
+V.innerHTML='<h2>Vérification sur vos tirages</h2><p>Sur '+pl(D.length,'tirage')+' enregistré'+(D.length>1?'s':'')+', la stratégie a proposé des numéros pour '+pl(tir,'tirage')+', soit '+pl(prop,'numéro')+' au total. '+pl(hit,'numéro')+(hit>1?' sont sortis':' est sorti')+' au tirage suivant : <b>'+pc+'&nbsp;%</b>.</p><p class="muted">Pour comparaison, le hasard seul donne environ 5,6&nbsp;%. Le résultat n\'est fiable qu\'à partir d\'une centaine de tirages.</p>'}
+calc();
 list();
 </script></body></html>
