@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Loto 5/90</title>
+<style>
+:root{--ink:#14213d;--g:#0f5c4a;--gd:#0a3f33;--mint:#e6f0eb;--gold:#f2b705;--line:#cbd9d1;--bg:#f5f8f6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Trebuchet MS","Segoe UI",Roboto,sans-serif;padding-bottom:76px}
+header{background:var(--gd);color:#fff;padding:18px 18px 14px;border-bottom:4px solid var(--gold)}
+h1{margin:0;font:700 25px Georgia,serif}
+header p{margin:2px 0 0;opacity:.8;font-size:13px}
+main{padding:16px}
+section{display:none}section.on{display:block}
+h2{font:700 18px Georgia,serif;margin:24px 0 8px}
+section>h2:first-child,#ana>h2:first-of-type{margin-top:6px}
+.muted{color:#4d6a5f;font-size:13.5px;margin:4px 0 10px}
+.b{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;font:700 15px Georgia,serif;margin-right:5px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.b.s{width:30px;height:30px;font-size:13px;margin-right:4px}
+.b.l{width:52px;height:52px;font-size:21px;margin:0 3px}
+.nums{display:flex;gap:8px}
+.in{flex:1;min-width:0;aspect-ratio:1;border-radius:50%;border:2px solid var(--g);text-align:center;font:700 19px Georgia,serif;background:#fff;color:var(--ink);padding:0}
+.in:focus{outline:3px solid var(--gold);outline-offset:1px}
+.dt{display:block;margin:14px 0 12px;font-size:13.5px;color:#4d6a5f}
+.dt input{display:block;width:100%;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;color:var(--ink)}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:var(--g);color:#fff;font:700 16px inherit;font-family:inherit}
+.btn.alt{background:var(--ink);margin-top:8px}
+.btn:active{filter:brightness(1.2)}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+summary{font-weight:700;color:var(--g)}
+textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+.row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.when{width:74px;font-size:12.5px;color:#4d6a5f;flex:none}
+.row>div:nth-child(2){flex:1;white-space:nowrap}
+.x,.link{background:none;border:0;color:#9a3412;font:inherit;font-size:12.5px;padding:6px 0}
+.link{display:block;margin:14px auto 0}
+.cells{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.c{aspect-ratio:1;border:0;border-radius:6px;font:700 12px "Trebuchet MS",sans-serif;padding:0}
+.c.late{box-shadow:inset 0 0 0 2.5px var(--gold)}
+.detail{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px;border-radius:10px;background:var(--mint);min-height:62px;font-size:14px}
+.r{display:flex;align-items:center;gap:6px;padding:4px 0}
+.r span:last-child{color:#4d6a5f;font-size:13.5px}
+.bar{margin:10px 0}.bar .t{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:4px}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--gold);overflow:hidden}
+.bar u{display:block;height:100%;background:var(--g)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 14px}
+.seg button{padding:11px 6px;border:2px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:14px;color:var(--ink)}
+.seg button.on{border-color:var(--g);background:var(--mint);font-weight:700}
+.res{min-height:84px;margin-top:16px;padding:10px 0;text-align:center;color:#4d6a5f;font-size:13.5px}
+.m9{margin:0 0 14px}.m9 p{margin:0 0 8px;line-height:1.9}
+.seg .wide{grid-column:1/-1}
+.pos{display:flex;gap:8px;margin-top:5px}.pos span{flex:1;text-align:center;font-size:12px;color:#4d6a5f}
+.note{margin:26px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:#4d6a5f}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;padding:14px 2px 12px;border:0;border-top:3px solid transparent;background:none;font:inherit;font-size:13.5px;color:#4d6a5f}
+nav button.on{border-top-color:var(--gold);color:var(--gd);font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:88px;padding:12px 14px;border-radius:10px;background:var(--ink);color:#fff;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+</style></head><body>
+<header><h1>Loto 5/90</h1><p>Analyse des tirages</p></header>
+<main>
+<section id="tirages" class="on">
+<h2>Nouveau tirage</h2>
+<p class="muted">Saisissez les boules dans l'ordre de sortie, du 1er au 5e poteau.</p>
+<div id="nums" class="nums"></div><div class="pos"><span>1er</span><span>2e</span><span>3e</span><span>4e</span><span>5e</span></div>
+<label class="dt">Date du tirage (facultatif)<input type="date" id="date"></label>
+<button id="add" class="btn">Enregistrer le tirage</button>
+<details><summary>Ajouter plusieurs tirages à la fois</summary>
+<p class="muted">Un tirage par ligne, du plus ancien au plus récent. Écrivez les numéros dans l'ordre de sortie, séparés par un espace.</p>
+<textarea id="bulk" rows="5" placeholder="12 45 7 88 23&#10;3 19 54 61 90"></textarea>
+<button id="imp" class="btn alt">Importer les tirages</button></details>
+<h2>Derniers tirages</h2><div id="list"></div>
+<button id="clr" class="link">Effacer tout l'historique</button>
+</section>
+<section id="grille"><h2>Grille des numéros</h2>
+<p class="muted">Plus la case est foncée, plus le numéro est sorti. Un contour doré signale un numéro absent depuis longtemps.</p>
+<div id="cells" class="cells"></div><div id="detail" class="detail">Touchez un numéro pour voir son détail.</div></section>
+<section id="analyse"><div id="ana"></div></section>
+<section id="combi"><h2>Combinaisons</h2>
+<p class="muted">Choisissez un style, puis demandez une proposition.</p>
+<div class="seg"><button data-m="eq" class="on">Équilibrée</button><button data-m="hot">Numéros fréquents</button><button data-m="late">Numéros en retard</button><button data-m="rnd">Au hasard</button><button data-m="m90" class="wide">Stratégie « moins 90 »</button></div>
+<button id="gen" class="btn">Proposer une combinaison</button><div id="res" class="res">Votre proposition apparaîtra ici.</div></section>
+<p class="note">Le loto est un jeu de hasard : chaque tirage est indépendant des précédents. Ces statistiques sont données à titre d'information et ne garantissent aucun gain. Jouez avec modération.</p>
+</main>
+<nav><button data-t="tirages" class="on">Tirages</button><button data-t="grille">Grille</button><button data-t="analyse">Analyse</button><button data-t="combi">Combinaisons</button></nav>
+<div id="toast"></div>
+<script>
+const K='loto590';let D=[];try{D=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+const $=id=>document.getElementById(id),all=s=>document.querySelectorAll(s);
+const ball=(n,c='')=>`<span class="b ${c}">${n}</span>`;
+const pl=(n,w)=>n+' '+w+(n>1?'s':'');
+const sorted=a=>a.sort((x,y)=>x-y);
+const valid=a=>a.length==5&&a.every(x=>x>=1&&x<=90)&&new Set(a).size==5;
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)}
+function go(t){all('section').forEach(s=>s.classList.toggle('on',s.id==t));all('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(t=='grille')grid();if(t=='analyse')analyse();window.scrollTo(0,0)}
+all('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+const box=$('nums');
+for(let i=0;i<5;i++){const e=document.createElement('input');e.inputMode='numeric';e.maxLength=2;e.className='in';e.oninput=()=>{e.value=e.value.replace(/\D/g,'');if(e.value.length==2&&e.nextElementSibling)e.nextElementSibling.focus()};box.appendChild(e)}
+$('add').onclick=()=>{const a=[...box.children].map(e=>+e.value);if(!valid(a)){toast('Saisissez 5 numéros différents, entre 1 et 90.');return}
+D.push({d:$('date').value,n:sorted(a.slice()),o:a});save();[...box.children].forEach(e=>e.value='');box.firstChild.focus();toast('Tirage enregistré.');list()};
+$('imp').onclick=()=>{let ok=0,bad=0;$('bulk').value.split('\n').forEach(l=>{if(!l.trim())return;const a=(l.match(/\d+/g)||[]).map(Number);if(valid(a)){D.push({d:'',n:sorted(a.slice()),o:a});ok++}else bad++});save();$('bulk').value='';list();
+toast((ok?pl(ok,'tirage')+(ok>1?' ajoutés':' ajouté'):'Aucun tirage ajouté')+(bad?' ('+pl(bad,'ligne')+' ignorée'+(bad>1?'s':'')+').':'.'))};
+const fmt=d=>d.split('-').reverse().join('/');
+function list(){const L=$('list');if(!D.length){L.innerHTML='<p class="muted">Aucun tirage pour le moment. Saisissez le premier ci-dessus.</p>';return}
+let h='';for(let i=D.length-1;i>=Math.max(0,D.length-50);i--){const t=D[i];h+=`<div class="row"><div class="when">${t.d?fmt(t.d):'Tirage '+(i+1)}</div><div>${(t.o||t.n).map(n=>ball(n,'s')).join('')}</div><button class="x" data-i="${i}">Retirer</button></div>`}
+L.innerHTML=h+(D.length>50?'<p class="muted">Les 50 derniers tirages sont affichés.</p>':'')}
+$('list').onclick=e=>{const b=e.target;if(!b.classList.contains('x'))return;if(b.dataset.c){D.splice(+b.dataset.i,1);save();list()}else{b.dataset.c=1;b.textContent='Confirmer';setTimeout(()=>{if(b.isConnected){b.textContent='Retirer';delete b.dataset.c}},3000)}};
+$('clr').onclick=e=>{const b=e.target,t="Effacer tout l'historique";if(b.dataset.c){D=[];save();list();b.textContent=t;delete b.dataset.c}else{b.dataset.c=1;b.textContent='Touchez à nouveau pour confirmer';setTimeout(()=>{b.textContent=t;delete b.dataset.c},3000)}};
+function S(){const f=Array(91).fill(0),last=Array(91).fill(-1),P={};let odd=0,small=0,sum=0;
+D.forEach((t,i)=>{t.n.forEach(n=>{f[n]++;last[n]=i;if(n%2)odd++;if(n<=45)small++;sum+=n});for(let a=0;a<5;a++)for(let b=a+1;b<5;b++){const k=t.n[a]+'-'+t.n[b];P[k]=(P[k]||0)+1}});
+return{f,P,odd,small,sum,gap:n=>last[n]<0?D.length:D.length-1-last[n]}}
+const NS=[...Array(90)].map((_,i)=>i+1);
+const mix=k=>{const a=[230,240,235],b=[10,76,62];return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')+')'};
+const gapTxt=g=>g?'absent depuis '+pl(g,'tirage'):'sorti au dernier tirage';
+function grid(){const s=S(),max=Math.max(1,...s.f.slice(1)),late=[...NS].sort((a,b)=>s.gap(b)-s.gap(a)).slice(0,10);
+$('cells').innerHTML=NS.map(n=>{const k=s.f[n]/max;return `<button class="c${D.length>=10&&late.includes(n)?' late':''}" data-n="${n}" style="background:${mix(k)};color:${k>.5?'#fff':'#14213d'}">${n}</button>`}).join('')}
+$('cells').onclick=e=>{const n=+e.target.dataset.n;if(!n)return;const s=S();
+$('detail').innerHTML=ball(n)+'<div><b>Numéro '+n+'</b><br>'+(D.length?'Sorti '+s.f[n]+' fois'+' sur '+pl(D.length,'tirage')+'<br>'+gapTxt(s.gap(n)).replace(/^./,c=>c.toUpperCase()):'Aucun tirage enregistré.')+'</div>'};
+function analyse(){const A=$('ana');if(!D.length){A.innerHTML='<h2>Analyse</h2><p class="muted">Enregistrez des tirages pour voir les statistiques.</p>';return}
+const s=S(),by=(fn,asc)=>[...NS].sort((a,b)=>(asc?fn(a)-fn(b):fn(b)-fn(a))||a-b).slice(0,5);
+const rows=(arr,txt)=>arr.map(n=>`<div class="r">${ball(n,'s')}<span>${txt(n)}</span></div>`).join('');
+const sortie=n=>s.f[n]+(s.f[n]>1?' sorties':' sortie');
+const pairs=Object.entries(s.P).sort((a,b)=>b[1]-a[1]).slice(0,5),tot=D.length*5,pc=x=>Math.round(x*100/tot);
+const bar=(l,a,r)=>`<div class="bar"><div class="t"><span>${l} ${a} %</span><span>${r} ${100-a} %</span></div><i><u style="width:${a}%"></u></i></div>`;
+A.innerHTML=`<h2>Numéros les plus sortis</h2><p class="muted">Sur ${pl(D.length,'tirage')} enregistré${D.length>1?'s':''}.</p>${rows(by(n=>s.f[n]),sortie)}<h2>Numéros les moins sortis</h2>${rows(by(n=>s.f[n],1),sortie)}<h2>Numéros en retard</h2>${rows(by(n=>s.gap(n)),n=>gapTxt(s.gap(n)))}<h2>Paires fréquentes</h2>${pairs.map(([k,v])=>`<div class="r">${k.split('-').map(n=>ball(n,'s')).join('')}<span>${v+' fois'} ensemble</span></div>`).join('')}<h2>Répartition</h2>${bar('Impairs',pc(s.odd),'Pairs')}${bar('Petits (1 à 45)',pc(s.small),'Grands (46 à 90)')}<p class="muted">Somme moyenne d'un tirage : ${Math.round(s.sum/D.length)}</p>`}
+let mode='eq';all('.seg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$('gen').textContent=mode=='m90'?'Voir les numéros à jouer':'Proposer une combinaison';all('.seg button').forEach(x=>x.classList.toggle('on',x==b))});
+function draw(w){const W=w.slice(),p=[];for(let k=0;k<5;k++){let r=Math.random()*W.reduce((a,b)=>a+b,0),i=0;while(i<89&&r>=W[i]){r-=W[i];i++}if(!W[i])i=W.findIndex(x=>x>0);p.push(i+1);W[i]=0}return sorted(p)}
+function m90(){const t=D[D.length-1];
+if(!t||!t.o)return 'Enregistrez d\'abord le dernier tirage dans l\'ordre de sortie pour utiliser cette stratégie.';
+const o=t.o,pos=i=>i?(i+1)+'e':'1er',r=[];
+for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)if(o[i]+o[j]==90)r.push([i,j]);
+if(!r.length)return 'Aucune paire « moins 90 » dans le dernier tirage ('+o.join(' - ')+').';
+return r.map(([i,j])=>{const b=o[j];return `<div class="m9"><p>${ball(o[i],'s')} au ${pos(i)} poteau, ${ball(b,'s')} au ${pos(j)} poteau<br>Numéros à jouer au prochain tirage :</p>${[b-1,b+1].filter(x=>x>=1&&x<=90).map(x=>ball(x,'l')).join('')}</div>`}).join('')}
+$('gen').onclick=()=>{if(mode=='m90'){$('res').innerHTML=m90();return}const s=S(),base=Array(90).fill(1);let p,w=base;
+if(mode=='hot')w=NS.map(n=>s.f[n]+1);if(mode=='late')w=NS.map(n=>s.gap(n)+1);
+if(mode=='eq'){for(let k=0;k<3000;k++){p=draw(base);const o=p.filter(x=>x%2).length,m=p.filter(x=>x<=45).length,t=p.reduce((a,b)=>a+b,0);if(o>=2&&o<=3&&m>=2&&m<=3&&t>=180&&t<=275)break}}else p=draw(w);
+$('res').innerHTML=p.map(n=>ball(n,'l')).join('')};
+list();
+</script></body></html>
