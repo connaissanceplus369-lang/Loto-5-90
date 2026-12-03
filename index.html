@@ -29,6 +29,8 @@ section>h2:first-child{margin-top:6px}
 .dt input{display:block;width:100%;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;color:var(--ink)}
 .btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:var(--g);color:#fff;font:700 16px inherit;font-family:inherit}
 .btn.alt{background:var(--ink);margin-top:8px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+.opt:active{border-color:var(--g);background:var(--mint)}.opt b{display:block;font:700 15px Georgia,serif;margin-bottom:2px}.opt span{display:block;font-size:13.5px;color:#4d6a5f}
 .btn:active{filter:brightness(1.2)}
 details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 summary{font-weight:700;color:var(--g)}
@@ -81,6 +83,9 @@ nav button.on{border-top-color:var(--gold);color:var(--gd);font-weight:700}
 <div id="cells" class="cells"></div><div id="detail" class="detail">Touchez un numéro pour voir son détail.</div></section>
 <section id="analyse"><h2>Calculateur</h2>
 <p class="muted">Saisissez un ou deux tirages, dans l'ordre de sortie. Pour les numéros de 1 à 9, tapez 05, 07, etc. Les résultats s'affichent aussitôt.</p>
+<button id="cap" class="btn alt">Lire une capture d'écran</button>
+<p class="muted" id="caph">Choisissez une capture : les numéros sont recopiés dans les cases (Gagnants dans le tirage 1, Machine dans le tirage 2). Vérifiez-les avant de continuer.</p>
+<div id="capchoix"></div>
 <p class="cl">Tirage 1</p><div id="c0" class="nums"></div>
 <p class="cl">Tirage 2</p><div id="c1" class="nums"></div>
 <div id="cres"></div><button id="cclr" class="link">Effacer les numéros</button>
@@ -167,6 +172,29 @@ if(D.length<2){V.innerHTML='<h2>Vérification sur vos tirages</h2><p class="mute
 let tir=0,prop=0,hit=0;for(let i=0;i<D.length-1;i++){const r=formule(D[i].n);if(!r.length)continue;tir++;prop+=r.length;hit+=r.filter(x=>D[i+1].n.includes(x)).length}
 const pc=prop?(hit*100/prop).toFixed(1).replace('.',','):'0';
 V.innerHTML='<h2>Vérification sur vos tirages</h2><p>Sur '+pl(D.length,'tirage')+' enregistré'+(D.length>1?'s':'')+', la stratégie a proposé des numéros pour '+pl(tir,'tirage')+', soit '+pl(prop,'numéro')+' au total. '+pl(hit,'numéro')+(hit>1?' sont sortis':' est sorti')+' au tirage suivant : <b>'+pc+'&nbsp;%</b>.</p><p class="muted">Pour comparaison, le hasard seul donne environ 5,6&nbsp;%. Le résultat n\'est fiable qu\'à partir d\'une centaine de tirages.</p>'}
+let CH=[];
+function lireBlocs(t){const tk=String(t).match(/[A-Za-zÀ-ÿ]+|\d+/g)||[],B=[];let nom='',cur=null,bl=null;
+for(const x of tk){const w=x.toLowerCase();
+if(/^\d+$/.test(x)){if(cur&&cur.length<5&&x.length<=2&&+x>=1&&+x<=90)cur.push(+x);continue}
+if(w=='gagnants'||w=='gagnant'){bl={nom,g:[],m:[]};B.push(bl);cur=bl.g;nom='';continue}
+if(w=='machine'){if(!bl||bl.m.length||!bl.g.length){bl={nom,g:[],m:[]};B.push(bl);nom=''}cur=bl.m;continue}
+cur=null;nom=x}
+return B.filter(b=>b.g.length||b.m.length).map((b,i)=>({...b,nom:b.nom||'Tirage '+(i+1)}))}
+function remplir(b){const rows=[0,1].map(k=>[...$('c'+k).children]),put=(r,a)=>r.forEach((e,i)=>e.value=a[i]?String(a[i]).padStart(2,'0'):'');
+put(rows[0],b.g);if(b.m.length)put(rows[1],b.m);calc();
+toast(b.g.length==5&&(!b.m.length||b.m.length==5)?"Numéros recopiés. Vérifiez-les avant de continuer.":"Certains numéros n'ont pas été lus : complétez les cases.")}
+$('capchoix').onclick=e=>{const o=e.target.closest('.opt');if(!o)return;remplir(CH[+o.dataset.i]);$('capchoix').innerHTML=''};
+window.lireErreur=()=>toast("La lecture de la capture a échoué. Saisissez les numéros à la main.");
+window.lireTexte=t=>{$('capchoix').innerHTML='';const bl=lireBlocs(t);if(bl.length==1){remplir(bl[0]);return}
+if(bl.length>1){CH=bl;$('capchoix').innerHTML='<p class="cl">Choisissez le tirage à recopier</p>'+bl.map((b,i)=>'<button class="opt" data-i="'+i+'"><b>'+b.nom+'</b><span>Gagnants : '+b.g.join(' - ')+'</span>'+(b.m.length?'<span>Machine : '+b.m.join(' - ')+'</span>':'')+'</button>').join('');return}
+const v=(String(t).match(/(?<![\d:\/])\d{1,2}(?![\d:\/])/g)||[]).map(Number).filter(n=>n>=1&&n<=90);
+if(v.length<5){toast("Les 5 numéros n'ont pas pu être lus. Saisissez-les à la main.");return}
+const rows=[0,1].map(k=>[...$('c'+k).children]),vide=rows.findIndex(r=>r.every(e=>!e.value)),k0=vide<0?0:vide;
+const put=(r,a)=>r.forEach((e,i)=>e.value=String(a[i]).padStart(2,'0'));
+put(rows[k0],v.slice(0,5));if(v.length>=10&&k0==0)put(rows[1],v.slice(5,10));
+calc();toast(v.length==5||v.length==10?"Numéros recopiés. Vérifiez-les avant de continuer.":"Plusieurs numéros ont été lus : vérifiez les cases.")};
+$('cap').onclick=()=>{if(window.Android&&Android.pickImage)Android.pickImage()};
+if(!window.Android){$('cap').style.display='none';$('caph').style.display='none'}
 calc();
 list();
 </script></body></html>
