@@ -145,24 +145,26 @@ $('gen').onclick=()=>{if(mode=='m90'){$('res').innerHTML=m90();return}const s=S(
 if(mode=='hot')w=NS.map(n=>s.f[n]+1);if(mode=='late')w=NS.map(n=>s.gap(n)+1);
 if(mode=='eq'){for(let k=0;k<3000;k++){p=draw(base);const o=p.filter(x=>x%2).length,m=p.filter(x=>x<=45).length,t=p.reduce((a,b)=>a+b,0);if(o>=2&&o<=3&&m>=2&&m<=3&&t>=180&&t<=275)break}}else p=draw(w);
 $('res').innerHTML=p.map(n=>ball(n,'l')).join('')};
-function trio(d){const T=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)for(let k=j+1;k<5;k++){const t=sorted([d[i],d[j],d[k]]);let rel=null;
-t.forEach((z,q)=>{if(rel)return;const[x,y]=t.filter((_,w)=>w!=q),r=x+y;if(r>90)return;for(const e of[0,1,-1]){let v=r+e;if(v==91)v=1;if(v==z){rel={x,y,z,r,e};break}}});
-if(rel)T.push({t,rel})}
-const n={};T.forEach(o=>o.t.forEach(v=>n[v]=(n[v]||0)+1));const m=Math.max(0,...Object.values(n));
-return{T,top:m?sorted(Object.keys(n).filter(v=>n[v]==m).map(Number)):[]}}
+function formule(d){const w=t=>t>90?t-90:t<1?t+90:t,R=new Set(),v=sorted(d.slice());
+for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){const A=v[i],B=v[j],S=A+B,D=B-A;
+for(const e of[0,1,-1]){let C;
+if(S<=90){C=w(S+e);if(d.includes(C)&&C!=A&&C!=B)R.add(w(D+e));
+if(S<90){C=w(90-S+e);if(d.includes(C)&&C!=A&&C!=B&&C>B){R.add(w(D+e));R.add(w(90-D+e))}}}
+else{C=w(S-90+e);if(d.includes(C)&&C!=A&&C!=B){R.add(w(D+e));R.add(w(90-D+e))}}}}
+return sorted([...R])}
 [0,1].forEach(k=>{const bx=$('c'+k);for(let i=0;i<5;i++){const e=document.createElement('input');e.inputMode='numeric';e.maxLength=2;e.className='in';
 e.oninput=()=>{e.value=e.value.replace(/\D/g,'');if(e.value.length==2){const n=e.nextElementSibling||(k==0?$('c1').firstChild:null);if(n)n.focus()}calc()};bx.appendChild(e)}});
 function calc(){const out=[];[0,1].forEach(k=>{const a=[...$('c'+k).children].map(e=>+e.value);if(a.filter(Boolean).length<5)return;
 let h='<div class="cr"><h3>Tirage '+(k+1)+'</h3>';
 if(!valid(a))h+='<p class="muted">Saisissez 5 numéros différents, entre 1 et 90.</p>';
-else{const r=trio(a);if(!r.T.length)h+='<p class="muted">Aucune relation trouvée dans ce tirage.</p>';
-else h+='<p class="lab">'+(r.top.length==1?'Banca':r.top.length==2?'2 touches':r.top.length+' numéros')+'</p><div class="res2">'+r.top.map(n=>ball(n,'l')).join('')+'</div>'}
+else{const r=formule(a);if(!r.length)h+='<p class="muted">Aucun numéro à jouer pour ce tirage.</p>';
+else h+='<p class="lab">'+(r.length==1?'Banca':r.length==2?'2 touches':r.length+' numéros')+'</p><div class="res2">'+r.map(n=>ball(n,r.length>5?'':'l')).join('')+'</div>'}
 out.push(h+'</div>')});
 $('cres').innerHTML=out.join('')||'<p class="muted">Les résultats s\'affichent ici.</p>'}
 $('cclr').onclick=()=>{all('#c0 input,#c1 input').forEach(e=>e.value='');calc()};
 function verif(){const V=$('ver');
 if(D.length<2){V.innerHTML='<h2>Vérification sur vos tirages</h2><p class="muted">Enregistrez au moins deux tirages pour mesurer cette stratégie.</p>';return}
-let tir=0,prop=0,hit=0;for(let i=0;i<D.length-1;i++){const r=trio(D[i].n).top;if(!r.length)continue;tir++;prop+=r.length;hit+=r.filter(x=>D[i+1].n.includes(x)).length}
+let tir=0,prop=0,hit=0;for(let i=0;i<D.length-1;i++){const r=formule(D[i].n);if(!r.length)continue;tir++;prop+=r.length;hit+=r.filter(x=>D[i+1].n.includes(x)).length}
 const pc=prop?(hit*100/prop).toFixed(1).replace('.',','):'0';
 V.innerHTML='<h2>Vérification sur vos tirages</h2><p>Sur '+pl(D.length,'tirage')+' enregistré'+(D.length>1?'s':'')+', la stratégie a proposé des numéros pour '+pl(tir,'tirage')+', soit '+pl(prop,'numéro')+' au total. '+pl(hit,'numéro')+(hit>1?' sont sortis':' est sorti')+' au tirage suivant : <b>'+pc+'&nbsp;%</b>.</p><p class="muted">Pour comparaison, le hasard seul donne environ 5,6&nbsp;%. Le résultat n\'est fiable qu\'à partir d\'une centaine de tirages.</p>'}
 calc();
