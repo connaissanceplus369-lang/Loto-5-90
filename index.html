@@ -29,6 +29,7 @@ section>h2:first-child{margin-top:6px}
 .dt input{display:block;width:100%;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;color:var(--ink)}
 .btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:var(--g);color:#fff;font:700 16px inherit;font-family:inherit}
 .btn.alt{background:var(--ink);margin-top:8px}
+.ahh{display:flex;align-items:baseline;gap:8px;margin:8px 0 4px}.ahh b{font:700 16px Georgia,serif}.ahh span{flex:1;font-size:12.5px;color:#4d6a5f}.ahl{margin:6px 0 0;font-size:13.5px;color:#4d6a5f}
 .opt{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
 .opt:active{border-color:var(--g);background:var(--mint)}.opt b{display:block;font:700 15px Georgia,serif;margin-bottom:2px}.opt span{display:block;font-size:13.5px;color:#4d6a5f}
 .btn:active{filter:brightness(1.2)}
@@ -88,7 +89,8 @@ nav button.on{border-top-color:var(--gold);color:var(--gd);font-weight:700}
 <div id="capchoix"></div>
 <p class="cl">Tirage 1</p><div id="c0" class="nums"></div>
 <p class="cl">Tirage 2</p><div id="c1" class="nums"></div>
-<div id="cres"></div><button id="cclr" class="link">Effacer les numéros</button>
+<div id="cres"></div><button id="csave" class="btn" style="display:none;margin-top:16px">Enregistrer l'analyse</button><button id="cclr" class="link">Effacer les numéros</button>
+<div id="hist"></div>
 <div id="ver"></div><div id="ana"></div></section>
 <section id="combi"><h2>Combinaisons</h2>
 <p class="muted">Choisissez un style, puis demandez une proposition.</p>
@@ -158,15 +160,16 @@ if(S<90){C=w(90-S+e);if(d.includes(C)&&C!=A&&C!=B&&C>B){R.add(w(D+e));R.add(w(90
 else{C=w(S-90+e);if(d.includes(C)&&C!=A&&C!=B){R.add(w(D+e));R.add(w(90-D+e))}}}}
 return sorted([...R])}
 [0,1].forEach(k=>{const bx=$('c'+k);for(let i=0;i<5;i++){const e=document.createElement('input');e.inputMode='numeric';e.maxLength=2;e.className='in';
-e.oninput=()=>{e.value=e.value.replace(/\D/g,'');if(e.value.length==2){const n=e.nextElementSibling||(k==0?$('c1').firstChild:null);if(n)n.focus()}calc()};bx.appendChild(e)}});
-function calc(){const out=[];[0,1].forEach(k=>{const a=[...$('c'+k).children].map(e=>+e.value);if(a.filter(Boolean).length<5)return;
+e.oninput=()=>{CURNOM='';e.value=e.value.replace(/\D/g,'');if(e.value.length==2){const n=e.nextElementSibling||(k==0?$('c1').firstChild:null);if(n)n.focus()}calc()};bx.appendChild(e)}});
+let LAST=[],CURNOM='',AN=[];
+function calc(){const out=[];LAST=[];[0,1].forEach(k=>{const a=[...$('c'+k).children].map(e=>+e.value);if(a.filter(Boolean).length<5)return;
 let h='<div class="cr"><h3>Tirage '+(k+1)+'</h3>';
 if(!valid(a))h+='<p class="muted">Saisissez 5 numéros différents, entre 1 et 90.</p>';
-else{const r=formule(a);if(!r.length)h+='<p class="muted">Aucun numéro à jouer pour ce tirage.</p>';
+else{const r=formule(a);LAST.push({k:k,n:a.slice(),r:r});if(!r.length)h+='<p class="muted">Aucun numéro à jouer pour ce tirage.</p>';
 else h+='<p class="lab">'+(r.length==1?'Banca':r.length==2?'2 touches':r.length+' numéros')+'</p><div class="res2">'+r.map(n=>ball(n,r.length>5?'':'l')).join('')+'</div>'}
 out.push(h+'</div>')});
-$('cres').innerHTML=out.join('')||'<p class="muted">Les résultats s\'affichent ici.</p>'}
-$('cclr').onclick=()=>{all('#c0 input,#c1 input').forEach(e=>e.value='');calc()};
+$('cres').innerHTML=out.join('')||'<p class="muted">Les résultats s\'affichent ici.</p>';$('csave').style.display=LAST.length?'block':'none'}
+$('cclr').onclick=()=>{all('#c0 input,#c1 input').forEach(e=>e.value='');CURNOM='';calc()};
 function verif(){const V=$('ver');
 if(D.length<2){V.innerHTML='<h2>Vérification sur vos tirages</h2><p class="muted">Enregistrez au moins deux tirages pour mesurer cette stratégie.</p>';return}
 let tir=0,prop=0,hit=0;for(let i=0;i<D.length-1;i++){const r=formule(D[i].n);if(!r.length)continue;tir++;prop+=r.length;hit+=r.filter(x=>D[i+1].n.includes(x)).length}
@@ -181,7 +184,7 @@ if(w=='machine'){if(!bl||bl.m.length||!bl.g.length){bl={nom,g:[],m:[]};B.push(bl
 cur=null;nom=x}
 return B.filter(b=>b.g.length||b.m.length).map((b,i)=>({...b,nom:b.nom||'Tirage '+(i+1)}))}
 function remplir(b){const rows=[0,1].map(k=>[...$('c'+k).children]),put=(r,a)=>r.forEach((e,i)=>e.value=a[i]?String(a[i]).padStart(2,'0'):'');
-put(rows[0],b.g);if(b.m.length)put(rows[1],b.m);calc();
+put(rows[0],b.g);if(b.m.length)put(rows[1],b.m);CURNOM=/^Tirage \d+$/.test(b.nom)?'':b.nom;calc();
 toast(b.g.length==5&&(!b.m.length||b.m.length==5)?"Numéros recopiés. Vérifiez-les avant de continuer.":"Certains numéros n'ont pas été lus : complétez les cases.")}
 $('capchoix').onclick=e=>{const o=e.target.closest('.opt');if(!o)return;remplir(CH[+o.dataset.i]);$('capchoix').innerHTML=''};
 window.lireErreur=()=>toast("La lecture de la capture a échoué. Saisissez les numéros à la main.");
@@ -195,6 +198,17 @@ put(rows[k0],v.slice(0,5));if(v.length>=10&&k0==0)put(rows[1],v.slice(5,10));
 calc();toast(v.length==5||v.length==10?"Numéros recopiés. Vérifiez-les avant de continuer.":"Plusieurs numéros ont été lus : vérifiez les cases.")};
 $('cap').onclick=()=>{if(window.Android&&Android.pickImage)Android.pickImage()};
 if(!window.Android){$('cap').style.display='none';$('caph').style.display='none'}
+try{AN=JSON.parse(localStorage.getItem('loto590a')||'[]')}catch(e){}
+const saveAN=()=>{try{localStorage.setItem('loto590a',JSON.stringify(AN))}catch(e){}};
+const etiq=r=>r.length==1?'Banca':r.length==2?'2 touches':r.length+' numéros';
+const dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' à '+z(d.getHours())+':'+z(d.getMinutes())};
+function histo(){let h='<h2>Historique des analyses</h2>';
+if(!AN.length)h+='<p class="muted">Aucune analyse enregistrée pour le moment. Après un calcul, touchez « Enregistrer l\'analyse ».</p>';
+AN.slice(0,50).forEach((e,i)=>{h+='<div class="cr"><div class="ahh"><b>'+(e.nom||'Analyse')+'</b><span>'+dt(e.t)+'</span><button class="x" data-i="'+i+'">Supprimer</button></div>'+e.a.map(a=>'<p class="ahl">'+(e.nom?(a.k?'Machine':'Gagnants'):'Tirage '+(a.k+1))+' : '+a.n.map(v=>String(v).padStart(2,'0')).join(' - ')+'</p>'+(a.r.length?'<p class="lab">'+etiq(a.r)+'</p><div class="res2">'+a.r.map(n=>ball(n,'s')).join('')+'</div>':'<p class="muted">Aucun numéro à jouer.</p>')).join('')+'</div>'});
+$('hist').innerHTML=h+(AN.length>50?'<p class="muted">Les 50 dernières analyses sont affichées.</p>':'')}
+$('csave').onclick=()=>{if(!LAST.length)return;AN.unshift({t:Date.now(),nom:CURNOM,a:LAST.map(x=>({k:x.k,n:x.n,r:x.r}))});if(AN.length>200)AN.length=200;saveAN();histo();toast("Analyse enregistrée.")};
+$('hist').onclick=e=>{const b=e.target;if(!b.classList.contains('x'))return;if(b.dataset.c){AN.splice(+b.dataset.i,1);saveAN();histo()}else{b.dataset.c=1;b.textContent='Confirmer';setTimeout(()=>{if(b.isConnected){b.textContent='Supprimer';delete b.dataset.c}},3000)}};
+histo();
 calc();
 list();
 </script></body></html>
