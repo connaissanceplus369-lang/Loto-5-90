@@ -30,8 +30,7 @@ section>h2:first-child{margin-top:6px}
 .btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:var(--g);color:#fff;font:700 16px inherit;font-family:inherit}
 .btn.alt{background:var(--ink);margin-top:8px}
 .ahh{display:flex;align-items:baseline;gap:8px;margin:8px 0 4px}.ahh b{font:700 16px Georgia,serif}.ahh span{flex:1;font-size:12.5px;color:#4d6a5f}.ahl{margin:6px 0 0;font-size:13.5px;color:#4d6a5f}
-.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
-.opt:active{border-color:var(--g);background:var(--mint)}.opt b{display:block;font:700 15px Georgia,serif;margin-bottom:2px}.opt span{display:block;font-size:13.5px;color:#4d6a5f}
+.lk{background:none;border:0;color:var(--g);font:inherit;font-size:12.5px;font-weight:700;padding:6px 0}
 .btn:active{filter:brightness(1.2)}
 details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 summary{font-weight:700;color:var(--g)}
@@ -186,10 +185,14 @@ return B.filter(b=>b.g.length||b.m.length).map((b,i)=>({...b,nom:b.nom||'Tirage 
 function remplir(b){const rows=[0,1].map(k=>[...$('c'+k).children]),put=(r,a)=>r.forEach((e,i)=>e.value=a[i]?String(a[i]).padStart(2,'0'):'');
 put(rows[0],b.g);if(b.m.length)put(rows[1],b.m);CURNOM=/^Tirage \d+$/.test(b.nom)?'':b.nom;calc();
 toast(b.g.length==5&&(!b.m.length||b.m.length==5)?"Numéros recopiés. Vérifiez-les avant de continuer.":"Certains numéros n'ont pas été lus : complétez les cases.")}
-$('capchoix').onclick=e=>{const o=e.target.closest('.opt');if(!o)return;remplir(CH[+o.dataset.i]);$('capchoix').innerHTML=''};
+$('capchoix').onclick=e=>{const b=e.target;
+if(b.classList.contains('lk')){remplir(CH[+b.dataset.i]);$('c0').scrollIntoView({block:'center'});return}
+if(b.id=='csaveall'){const E=CH.map(blocEntree).map(x=>({nom:x.nom,a:x.a.filter(y=>y.r!==null)})).filter(x=>x.a.length);if(!E.length)return;
+E.slice().reverse().forEach(x=>AN.unshift({t:Date.now(),nom:x.nom,a:x.a}));if(AN.length>200)AN.length=200;saveAN();histo();b.disabled=true;b.textContent='Analyses enregistrées';
+toast(pl(E.length,'analyse')+(E.length>1?' enregistrées.':' enregistrée.'))}};
 window.lireErreur=()=>toast("La lecture de la capture a échoué. Saisissez les numéros à la main.");
 window.lireTexte=t=>{$('capchoix').innerHTML='';const bl=lireBlocs(t);if(bl.length==1){remplir(bl[0]);return}
-if(bl.length>1){CH=bl;$('capchoix').innerHTML='<p class="cl">Choisissez le tirage à recopier</p>'+bl.map((b,i)=>'<button class="opt" data-i="'+i+'"><b>'+b.nom+'</b><span>Gagnants : '+b.g.join(' - ')+'</span>'+(b.m.length?'<span>Machine : '+b.m.join(' - ')+'</span>':'')+'</button>').join('');return}
+if(bl.length>1){CH=bl;resCap();return}
 const v=(String(t).match(/(?<![\d:\/])\d{1,2}(?![\d:\/])/g)||[]).map(Number).filter(n=>n>=1&&n<=90);
 if(v.length<5){toast("Les 5 numéros n'ont pas pu être lus. Saisissez-les à la main.");return}
 const rows=[0,1].map(k=>[...$('c'+k).children]),vide=rows.findIndex(r=>r.every(e=>!e.value)),k0=vide<0?0:vide;
@@ -202,9 +205,13 @@ try{AN=JSON.parse(localStorage.getItem('loto590a')||'[]')}catch(e){}
 const saveAN=()=>{try{localStorage.setItem('loto590a',JSON.stringify(AN))}catch(e){}};
 const etiq=r=>r.length==1?'Banca':r.length==2?'2 touches':r.length+' numéros';
 const dt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+' à '+z(d.getHours())+':'+z(d.getMinutes())};
+function corps(e){return e.a.map(a=>'<p class="ahl">'+(e.nom?(a.k?'Machine':'Gagnants'):'Tirage '+(a.k+1))+' : '+a.n.map(v=>String(v).padStart(2,'0')).join(' - ')+'</p>'+(a.r===null?'<p class="muted">Numéros incomplets : recopiez-les dans les cases pour les corriger.</p>':a.r.length?'<p class="lab">'+etiq(a.r)+'</p><div class="res2">'+a.r.map(n=>ball(n,'s')).join('')+'</div>':'<p class="muted">Aucun numéro à jouer.</p>')).join('')}
+function blocEntree(b){const a=[];[[0,b.g],[1,b.m]].forEach(([k,n])=>{if(n.length)a.push({k:k,n:n,r:n.length==5&&valid(n)?formule(n):null})});return{nom:b.nom,a:a}}
+function resCap(){const E=CH.map(blocEntree);
+$('capchoix').innerHTML='<p class="cl">Résultats de la capture</p>'+E.map((e,i)=>'<div class="cr"><div class="ahh"><b>'+e.nom+'</b><span></span><button class="lk" data-i="'+i+'">Recopier dans les cases</button></div>'+corps(e)+'</div>').join('')+'<button id="csaveall" class="btn" style="margin-top:14px">Enregistrer toutes les analyses</button>'}
 function histo(){let h='<h2>Historique des analyses</h2>';
 if(!AN.length)h+='<p class="muted">Aucune analyse enregistrée pour le moment. Après un calcul, touchez « Enregistrer l\'analyse ».</p>';
-AN.slice(0,50).forEach((e,i)=>{h+='<div class="cr"><div class="ahh"><b>'+(e.nom||'Analyse')+'</b><span>'+dt(e.t)+'</span><button class="x" data-i="'+i+'">Supprimer</button></div>'+e.a.map(a=>'<p class="ahl">'+(e.nom?(a.k?'Machine':'Gagnants'):'Tirage '+(a.k+1))+' : '+a.n.map(v=>String(v).padStart(2,'0')).join(' - ')+'</p>'+(a.r.length?'<p class="lab">'+etiq(a.r)+'</p><div class="res2">'+a.r.map(n=>ball(n,'s')).join('')+'</div>':'<p class="muted">Aucun numéro à jouer.</p>')).join('')+'</div>'});
+AN.slice(0,50).forEach((e,i)=>{h+='<div class="cr"><div class="ahh"><b>'+(e.nom||'Analyse')+'</b><span>'+dt(e.t)+'</span><button class="x" data-i="'+i+'">Supprimer</button></div>'+corps(e)+'</div>'});
 $('hist').innerHTML=h+(AN.length>50?'<p class="muted">Les 50 dernières analyses sont affichées.</p>':'')}
 $('csave').onclick=()=>{if(!LAST.length)return;AN.unshift({t:Date.now(),nom:CURNOM,a:LAST.map(x=>({k:x.k,n:x.n,r:x.r}))});if(AN.length>200)AN.length=200;saveAN();histo();toast("Analyse enregistrée.")};
 $('hist').onclick=e=>{const b=e.target;if(!b.classList.contains('x'))return;if(b.dataset.c){AN.splice(+b.dataset.i,1);saveAN();histo()}else{b.dataset.c=1;b.textContent='Confirmer';setTimeout(()=>{if(b.isConnected){b.textContent='Supprimer';delete b.dataset.c}},3000)}};
