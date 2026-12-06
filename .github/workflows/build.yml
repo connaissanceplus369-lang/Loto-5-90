@@ -31,8 +31,8 @@ jobs:
           mkdir -p app/src/main/res/mipmap-xxhdpi
           mkdir -p app/src/main/res/mipmap-xxxhdpi
           cp app.gradle app/build.gradle
-          cp AndroidManifest.xml app/src/main/AndroidManifest.xml
-          cp MainActivity.java app/src/main/java/com/loto590/app/MainActivity.java
+          cp Manifeste.xml app/src/main/AndroidManifest.xml
+          cp Accueil.java app/src/main/java/com/loto590/app/Accueil.java
           cp Formule.java app/src/main/java/com/loto590/app/Formule.java
           cp Stockage.java app/src/main/java/com/loto590/app/Stockage.java
           cp Ui.java app/src/main/java/com/loto590/app/Ui.java
